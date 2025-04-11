@@ -30,11 +30,11 @@ def upgrade() -> None:
     sa.Column('updated_by', sa.Integer(), nullable=True),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['created_by'], ['users.id'], ),
-    sa.ForeignKeyConstraint(['material_property_id'], ['material_properties.id'], ),
+    sa.ForeignKeyConstraint(['material_property_id'], ['material_properties.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['updated_by'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('code'),
-    sa.UniqueConstraint('description')
+    sa.UniqueConstraint('material_property_id', 'code'),
+    sa.UniqueConstraint('material_property_id', 'description')
     )
     op.create_index('idx_material_property_description', 'material_property_items', ['description'], unique=False)
     op.create_index('idx_material_property_item_code', 'material_property_items', ['code'], unique=False)
