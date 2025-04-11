@@ -1,0 +1,26 @@
+# Copyright(c) Safeway Group in 2025
+# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+
+from pydantic import BaseModel
+from typing import List, Optional
+
+class MaterialPropertyItemBase(BaseModel):
+    code: str
+    description: str
+
+class MaterialPropertyItemCreate(MaterialPropertyItemBase):
+    pass
+
+class MaterialPropertyItemUpdate(BaseModel):
+    code: Optional[str] = None
+    description: Optional[str] = None
+
+class MaterialPropertyItemResponse(MaterialPropertyItemBase):
+    id: int
+
+    class Config:
+        from_attributes = True
+
+class MaterialPropertyItemListResponse(BaseModel):
+    data: List[MaterialPropertyItemResponse]
+    totalCount: int
