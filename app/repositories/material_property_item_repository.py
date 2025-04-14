@@ -45,6 +45,11 @@ class MaterialPropertyItemRepository:
     def find_by_id(self, material_property_item_id: int) -> Optional[MaterialPropertyItem]:
         return self.db.query(MaterialPropertyItem).filter(MaterialPropertyItem.id == material_property_item_id).first()
     
+    def find_by_material_property_id(self, material_property_id: int):
+        return self.db.query(MaterialPropertyItem).filter(
+            MaterialPropertyItem.material_property_id == material_property_id
+        ).all()
+    
     def create(self, material_property_id: int, data: MaterialPropertyItemCreate) -> MaterialPropertyItem:
         try:
             item_data = data.model_dump(exclude_unset=True)
@@ -90,6 +95,14 @@ class MaterialPropertyItemRepository:
             self.db.commit()
             
             return True
+        except SQLAlchemyError as e:
+            self.db.rollback()
+            raise HTTPException(status_code=500, detail=str(e))
+        
+    def bulk_create(self, items: List[MaterialPropertyItem]):
+        try:
+            self.db.add_all(items)
+            self.db.commit()
         except SQLAlchemyError as e:
             self.db.rollback()
             raise HTTPException(status_code=500, detail=str(e))

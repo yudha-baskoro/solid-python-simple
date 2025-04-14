@@ -1,7 +1,7 @@
 # Copyright(c) Safeway Group in 2025
 # @author Yudha Baskoro <yudha.baskoro@outlook.com>
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict
@@ -18,13 +18,35 @@ router = APIRouter(
 
 # Export to CSV
 @router.get("/export/{material_property_id}", response_class=StreamingResponse)
-def export_material_property_item_csv(
+def export_material_property_item(
     material_property_id: int,
-    db: Session = Depends(get_db),
-    keyword: Optional[str] = None,
+    db: Session = Depends(get_db)
 ):
     service = MaterialPropertyItemService(db)
-    return service.export_csv(material_property_id, keyword)
+    return service.export_csv(material_property_id)
+
+
+# Import from Excel
+@router.post("/import/{material_property_id}")
+def import_material_property_item(
+    material_property_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db)
+):
+    service = MaterialPropertyItemService(db)
+    return service.import_excel(material_property_id, file)
+
+
+# Download Excel Template
+@router.get("/template/download", response_class=StreamingResponse)
+def download_template():
+    service = MaterialPropertyItemService(Depends(get_db))
+    stream = service.generate_template_excel()
+    return StreamingResponse(
+        stream,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=material_property_item_template.xlsx"}
+    )
 
 
 # Get List of Material Property Items with Pagination & Sorting
