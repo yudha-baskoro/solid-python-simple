@@ -4,6 +4,7 @@
 import enum
 from sqlalchemy import Column, Integer, String, Index, BigInteger, Enum, ForeignKey, DateTime
 from sqlalchemy.dialects.postgresql import CITEXT
+from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.core.database import Base
 
@@ -25,6 +26,11 @@ class MaterialProperty(Base):
     created_at = Column(DateTime, default=datetime.now)
     updated_by = Column(Integer, ForeignKey("users.id"))
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+    # created_by_user = relationship("User", foreign_keys=[created_by])
+    # updated_by_user = relationship("User", foreign_keys=[updated_by])
+
+    # material_property = relationship("MaterialProperty", backref="items")
 
     __table_args__ = (
         Index('idx_material_properties_code', 'code'),

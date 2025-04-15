@@ -3,6 +3,7 @@
 
 from pydantic import BaseModel
 from typing import List, Optional
+from datetime import datetime
 
 class MaterialPropertyItemBase(BaseModel):
     code: str
@@ -17,6 +18,10 @@ class MaterialPropertyItemUpdate(BaseModel):
 
 class MaterialPropertyItemResponse(MaterialPropertyItemBase):
     id: int
+    created_by: Optional[int]
+    created_at: Optional[datetime]
+    updated_by: Optional[int]
+    updated_at: Optional[datetime]
 
     class Config:
         from_attributes = True

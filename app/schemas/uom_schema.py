@@ -1,6 +1,7 @@
 # Copyright(c) Safeway Group in 2025
 # @author Yudha Baskoro <yudha.baskoro@outlook.com>
 
+from datetime import datetime
 from pydantic import BaseModel
 from typing import List, Optional
 
@@ -19,6 +20,10 @@ class UomUpdate(BaseModel):
 
 class UomResponse(UomBase):
     id: int
+    created_by: Optional[int]
+    created_at: Optional[datetime]
+    updated_by: Optional[int]
+    updated_at: Optional[datetime]
 
     class Config:
         from_attributes = True

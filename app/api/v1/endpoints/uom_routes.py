@@ -1,7 +1,7 @@
 # Copyright(c) Safeway Group in 2025
 # @author Yudha Baskoro <yudha.baskoro@outlook.com>
 
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, File, Query, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from typing import List, Optional
@@ -19,12 +19,31 @@ router = APIRouter(
 # Export to CSV
 @router.get("/export", response_class=StreamingResponse)
 def export_uom_csv(
-    db: Session = Depends(get_db),
-    keyword: Optional[str] = None,
-    type: Optional[str] = None
+    db: Session = Depends(get_db)
 ):
     service = UomService(db)
-    return service.export_csv(keyword, type)
+    return service.export_csv()
+
+
+# Import from Excel
+@router.post("/import")
+def import_uom(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db)
+):
+    service = UomService(db)
+    return service.import_excel(file)
+
+# Download Excel Template
+@router.get("/template/download", response_class=StreamingResponse)
+def download_template():
+    service = UomService(Depends(get_db))
+    stream = service.generate_template_excel()
+    return StreamingResponse(
+        stream,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=uom_template.xlsx"}
+    )
 
 
 # Get List of UoMs with Pagination & Sorting

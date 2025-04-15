@@ -45,6 +45,9 @@ class UomRepository:
 
         return data, total_count
     
+    def find_all(self):
+        return self.db.query(Uom).all()
+    
     def find_by_id(self, uom_id: int) -> Optional[Uom]:
         return self.db.query(Uom).filter(Uom.id == uom_id).first()
     
@@ -90,6 +93,14 @@ class UomRepository:
             self.db.commit()
             
             return True
+        except SQLAlchemyError as e:
+            self.db.rollback()
+            raise HTTPException(status_code=500, detail=str(e))
+        
+    def bulk_create(self, items: List[Uom]):
+        try:
+            self.db.add_all(items)
+            self.db.commit()
         except SQLAlchemyError as e:
             self.db.rollback()
             raise HTTPException(status_code=500, detail=str(e))
