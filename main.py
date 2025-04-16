@@ -3,7 +3,7 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.v1.endpoints import user_routes, auth_routes, material_property_routes, material_property_item_routes, uom_routes
+from app.api.v1.endpoints import user_routes, auth_routes, material_property_routes, material_property_item_routes, uom_routes, material_category_routes
 
 app = FastAPI()
 
@@ -22,6 +22,7 @@ app.add_middleware(
 
 app.include_router(auth_routes.router, prefix="/api/v1")
 app.include_router(user_routes.router, prefix="/api/v1")
+app.include_router(uom_routes.router, prefix="/api/v1")
 app.include_router(material_property_routes.router, prefix="/api/v1")
 app.include_router(material_property_item_routes.router, prefix="/api/v1")
-app.include_router(uom_routes.router, prefix="/api/v1")
+app.include_router(material_category_routes.router, prefix="/api/v1")

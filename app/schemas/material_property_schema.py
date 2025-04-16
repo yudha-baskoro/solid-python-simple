@@ -20,9 +20,9 @@ class MaterialPropertyUpdate(BaseModel):
 
 class MaterialPropertyResponse(MaterialPropertyBase):
     id: int
-    created_by: Optional[int]
+    created_by_name: Optional[str]
     created_at: Optional[datetime]
-    updated_by: Optional[int]
+    updated_by_name: Optional[str]
     updated_at: Optional[datetime]
 
     class Config:

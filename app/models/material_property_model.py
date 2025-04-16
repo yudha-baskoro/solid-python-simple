@@ -27,14 +27,20 @@ class MaterialProperty(Base):
     updated_by = Column(Integer, ForeignKey("users.id"))
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
 
-    # created_by_user = relationship("User", foreign_keys=[created_by])
-    # updated_by_user = relationship("User", foreign_keys=[updated_by])
-
-    # material_property = relationship("MaterialProperty", backref="items")
-
     __table_args__ = (
         Index('idx_material_properties_code', 'code'),
         Index('idx_material_properties_description', 'description'),
         Index('idx_material_properties_format', 'format')
     )
+
+    created_by_user = relationship("User", foreign_keys=[created_by])
+    updated_by_user = relationship("User", foreign_keys=[updated_by])
+
+    @property
+    def created_by_name(self):
+        return self.created_by_user.name if self.created_by_user else None
+
+    @property
+    def updated_by_name(self):
+        return self.updated_by_user.name if self.updated_by_user else None
  
