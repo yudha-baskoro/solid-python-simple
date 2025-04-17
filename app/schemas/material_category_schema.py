@@ -8,7 +8,8 @@ from datetime import datetime
 class MaterialCategoryBase(BaseModel):
     code: str
     description: str
-    details: str
+    details: Optional[str]
+    parent_id: Optional[int]
 
 class MaterialCategoryCreate(MaterialCategoryBase):
     pass
@@ -19,8 +20,17 @@ class MaterialCategoryUpdate(BaseModel):
     details: Optional[str] = None
     parent_id: Optional[int] = None
 
+class MaterialCategoryParentResponse(BaseModel):
+    id: int
+    code: str
+    description: str
+
+    class Config:
+        from_attributes = True
+
 class MaterialCategoryResponse(MaterialCategoryBase):
     id: int
+    parent: Optional[MaterialCategoryParentResponse]
     created_by_name: Optional[str]
     created_at: Optional[datetime]
     updated_by_name: Optional[str]

@@ -14,9 +14,9 @@ class MaterialCategory(Base):
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     code = Column(CITEXT, unique=True, nullable=False)
     description = Column(CITEXT, unique=True, nullable=False)
-    details = Column(CITEXT)
-    base_parent_id = Column(BigInteger, ForeignKey("material_categories.id"))
-    parent_id = Column(BigInteger, ForeignKey("material_categories.id"))
+    details = Column(CITEXT, nullable=True)
+    base_parent_id = Column(BigInteger, ForeignKey("material_categories.id"), nullable=True)
+    parent_id = Column(BigInteger, ForeignKey("material_categories.id"), nullable=True)
     level = Column(SmallInteger)
     created_by = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime, default=datetime.now)
@@ -28,6 +28,7 @@ class MaterialCategory(Base):
         Index('idx_material_categories_description', 'description')
     )
 
+    parent = relationship("MaterialCategory", foreign_keys=[parent_id], remote_side=[id], backref="children")
     created_by_user = relationship("User", foreign_keys=[created_by])
     updated_by_user = relationship("User", foreign_keys=[updated_by])
 

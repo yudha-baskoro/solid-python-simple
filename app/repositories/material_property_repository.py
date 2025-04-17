@@ -1,7 +1,7 @@
 # Copyright(c) Safeway Group in 2025
 # @author Yudha Baskoro <yudha.baskoro@outlook.com>
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.models.material_property_model import MaterialProperty, MaterialPropertyFormat
 from app.schemas.material_property_schema import MaterialPropertyCreate, MaterialPropertyUpdate
 from sqlalchemy import asc, desc, or_
@@ -14,7 +14,10 @@ class MaterialPropertyRepository:
         self.db = db
 
     def find(self, keyword: Optional[str] = None, format: Optional[MaterialPropertyFormat] = None, limit: int = 20, skip: int = 0, sorts: List[Dict[str, str]] = None):
-        query = self.db.query(MaterialProperty)
+        query = self.db.query(MaterialProperty).options(
+            joinedload(MaterialProperty.created_by_user),
+            joinedload(MaterialProperty.updated_by_user),
+        )
         
         if keyword:
             query = query.filter(
@@ -46,10 +49,16 @@ class MaterialPropertyRepository:
         return data, total_count
     
     def find_all(self):
-        return self.db.query(MaterialProperty).all()
+        return self.db.query(MaterialProperty).options(
+            joinedload(MaterialProperty.created_by_user),
+            joinedload(MaterialProperty.updated_by_user),
+        ).all()
     
     def find_by_id(self, material_property_id: int) -> Optional[MaterialProperty]:
-        return self.db.query(MaterialProperty).filter(MaterialProperty.id == material_property_id).first()
+        return self.db.query(MaterialProperty).options(
+            joinedload(MaterialProperty.created_by_user),
+            joinedload(MaterialProperty.updated_by_user),
+        ).filter(MaterialProperty.id == material_property_id).first()
     
     def create(self, data: MaterialPropertyCreate) -> MaterialProperty:
         try:

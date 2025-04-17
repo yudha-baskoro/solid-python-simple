@@ -1,7 +1,7 @@
 # Copyright(c) Safeway Group in 2025
 # @author Yudha Baskoro <yudha.baskoro@outlook.com>
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.models.material_category_model import MaterialCategory
 from app.schemas.material_category_schema import MaterialCategoryCreate, MaterialCategoryUpdate
 from sqlalchemy import asc, desc, or_
@@ -14,7 +14,11 @@ class MaterialCategoryRepository:
         self.db = db
 
     def find(self, keyword: Optional[str] = None, limit: int = 20, skip: int = 0, sorts: List[Dict[str, str]] = None):
-        query = self.db.query(MaterialCategory)
+        query = self.db.query(MaterialCategory).options(
+            joinedload(MaterialCategory.parent),
+            joinedload(MaterialCategory.created_by_user),
+            joinedload(MaterialCategory.updated_by_user)
+        )
         
         if keyword:
             query = query.filter(
@@ -43,10 +47,18 @@ class MaterialCategoryRepository:
         return data, total_count
     
     def find_all(self):
-        return self.db.query(MaterialCategory).all()
+        return self.db.query(MaterialCategory).options(
+            joinedload(MaterialCategory.parent),
+            joinedload(MaterialCategory.created_by_user),
+            joinedload(MaterialCategory.updated_by_user)
+        ).all()
     
     def find_by_id(self, material_category_id: int) -> Optional[MaterialCategory]:
-        return self.db.query(MaterialCategory).filter(MaterialCategory.id == material_category_id).first()
+        return self.db.query(MaterialCategory).options(
+            joinedload(MaterialCategory.parent),
+            joinedload(MaterialCategory.created_by_user),
+            joinedload(MaterialCategory.updated_by_user)
+        ).filter(MaterialCategory.id == material_category_id).first()
     
     def create(self, data: MaterialCategoryCreate) -> MaterialCategory:
         try:

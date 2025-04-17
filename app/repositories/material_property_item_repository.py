@@ -1,7 +1,7 @@
 # Copyright(c) Safeway Group in 2025
 # @author Yudha Baskoro <yudha.baskoro@outlook.com>
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.models.material_property_item_model import MaterialPropertyItem
 from app.schemas.material_property_item_schema import MaterialPropertyItemCreate, MaterialPropertyItemUpdate
 from sqlalchemy import asc, desc, or_
@@ -14,7 +14,10 @@ class MaterialPropertyItemRepository:
         self.db = db
 
     def find(self, material_property_id: int, keyword: Optional[str] = None, limit: int = 20, skip: int = 0, sorts: List[Dict[str, str]] = None):
-        query = self.db.query(MaterialPropertyItem).filter(MaterialPropertyItem.material_property_id == material_property_id)
+        query = self.db.query(MaterialPropertyItem).filter(MaterialPropertyItem.material_property_id == material_property_id).options(
+            joinedload(MaterialPropertyItem.created_by_user),
+            joinedload(MaterialPropertyItem.updated_by_user),
+        )
         
         if keyword:
             query = query.filter(
@@ -43,11 +46,17 @@ class MaterialPropertyItemRepository:
         return data, total_count
     
     def find_by_id(self, material_property_item_id: int) -> Optional[MaterialPropertyItem]:
-        return self.db.query(MaterialPropertyItem).filter(MaterialPropertyItem.id == material_property_item_id).first()
+        return self.db.query(MaterialPropertyItem).filter(MaterialPropertyItem.id == material_property_item_id).options(
+            joinedload(MaterialPropertyItem.created_by_user),
+            joinedload(MaterialPropertyItem.updated_by_user),
+        ).first()
     
     def find_by_material_property_id(self, material_property_id: int):
         return self.db.query(MaterialPropertyItem).filter(
             MaterialPropertyItem.material_property_id == material_property_id
+        ).options(
+            joinedload(MaterialPropertyItem.created_by_user),
+            joinedload(MaterialPropertyItem.updated_by_user),
         ).all()
     
     def create(self, material_property_id: int, data: MaterialPropertyItemCreate) -> MaterialPropertyItem:
