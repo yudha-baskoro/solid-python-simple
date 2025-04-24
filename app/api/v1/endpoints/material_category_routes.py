@@ -9,7 +9,7 @@ import json
 
 from app.core.database import get_db
 from app.services.material_category_service import MaterialCategoryService
-from app.schemas.material_category_schema import MaterialCategoryCreate, MaterialCategoryResponse, MaterialCategoryListResponse
+from app.schemas.material_category_schema import MaterialCategoryCreate, MaterialCategoryResponse, MaterialCategoryListResponse, MaterialCategoryParentOptionResponse
 
 router = APIRouter(
     prefix="/material-category",
@@ -46,7 +46,27 @@ def download_template():
         headers={"Content-Disposition": "attachment; filename=material_category_template.xlsx"}
     )
 
-# Get List of Material Properties with Pagination & Sorting
+
+# Get List of Material Category Parent Options with Pagination & Sorting
+@router.get("/parent-options", response_model=MaterialCategoryParentOptionResponse)
+def get_material_properties(
+    db: Session = Depends(get_db),
+    exclude_id: Optional[int] = None,
+    keyword: Optional[str] = None,
+    limit: int = 20,
+    skip: int = 0,
+    sorts: Optional[str] = None
+):
+    if sorts:
+        sorts = json.loads(sorts)
+
+    service = MaterialCategoryService(db)
+    material_properties, total_count = service.find_parent_options(exclude_id, keyword, limit, skip, sorts)
+
+    return MaterialCategoryListResponse(data=material_properties, totalCount=total_count)
+
+
+# Get List of Material Categories with Pagination & Sorting
 @router.get("/", response_model=MaterialCategoryListResponse)
 def get_material_properties(
     db: Session = Depends(get_db),

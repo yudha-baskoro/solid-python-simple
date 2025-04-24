@@ -20,14 +20,61 @@ class MaterialCategoryService:
     def find(self, keyword: str = None, limit: int = 20, skip: int = 0, sorts: List[Dict[str, str]] = None) -> List[MaterialCategory]:
         return self.repository.find(keyword, limit, skip, sorts)
     
+    def find_parent_options(
+        self, 
+        exclude_id: Optional[int] = None, 
+        keyword: str = None, 
+        limit: int = 20, 
+        skip: int = 0, 
+        sorts: List[Dict[str, str]] = None
+    ) -> List[MaterialCategory]:
+        max_level = None
+        if exclude_id:
+            current = self.repository.find_by_id(exclude_id)
+            if current:
+                max_level = current.level
+
+        return self.repository.find_parent_options(exclude_id, keyword, limit, skip, sorts, max_level)
+    
     def find_by_id(self, material_category_id: int) -> Optional[MaterialCategory]:
         return self.repository.find_by_id(material_category_id)
     
     def create(self, data: MaterialCategoryCreate) -> MaterialCategory:
-        return self.repository.create(data)
+        level = 1
+
+        if data.parent_id:
+            parent = self.repository.find_by_id(data.parent_id)
+            if not parent:
+                raise HTTPException(status_code=404, detail="Parent category not found")
+            level = (parent.level or 1) + 1
+
+        material_category_data = data.model_dump()
+        material_category_data["level"] = level
+
+        return self.repository.create(material_category_data)
     
     def update(self, material_category_id: int, data: MaterialCategoryUpdate) -> Optional[MaterialCategory]:
-        return self.repository.update(material_category_id, data)
+        existing = self.repository.find_by_id(material_category_id)
+        if not existing:
+            raise HTTPException(status_code=404, detail="Material category not found")
+        
+        update_data = data.model_dump(exclude_unset=True)
+
+        if "parent_id" in update_data:
+            new_parent_id = update_data["parent_id"]
+            if new_parent_id:
+                if new_parent_id == material_category_id:
+                    raise HTTPException(status_code=400, detail="Cannot set itself as parent")
+                
+                parent = self.repository.find_by_id(new_parent_id)
+                if not parent:
+                    raise HTTPException(status_code=404, detail="Parent category not found")
+                
+                update_data["level"] = (parent.level or 1) + 1
+            else:
+                update_data["level"] = 1
+
+        return self.repository.update(material_category_id, update_data)
     
     def delete(self, material_category_id: int) -> bool:
         result = self.repository.delete(material_category_id)

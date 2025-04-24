@@ -8,8 +8,8 @@ from datetime import datetime
 class MaterialCategoryBase(BaseModel):
     code: str
     description: str
-    details: Optional[str]
-    parent_id: Optional[int]
+    details: Optional[str] = None
+    parent_id: Optional[int] = None
 
 class MaterialCategoryCreate(MaterialCategoryBase):
     pass
@@ -41,4 +41,8 @@ class MaterialCategoryResponse(MaterialCategoryBase):
 
 class MaterialCategoryListResponse(BaseModel):
     data: List[MaterialCategoryResponse]
+    totalCount: int
+
+class MaterialCategoryParentOptionResponse(BaseModel):
+    data: List[MaterialCategoryParentResponse]
     totalCount: int
