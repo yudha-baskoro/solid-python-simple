@@ -107,7 +107,7 @@ class MaterialCategoryService:
         output = io.StringIO()
         output.write('\ufeff')
         writer = csv.writer(output, delimiter=';')
-        writer.writerow(["ID", "Code", "Description", "Details", "Base Parent", "Parent"])
+        writer.writerow(["id", "code", "description", "details", "parent"])
 
         for material_category in material_categories:
             writer.writerow([
@@ -115,8 +115,7 @@ class MaterialCategoryService:
                 material_category.code, 
                 material_category.description, 
                 material_category.details, 
-                material_category.base_parent_id, 
-                material_category.parent_id
+                material_category.parent.code if material_category.parent else ""
             ])
 
         output.seek(0)
@@ -154,14 +153,16 @@ class MaterialCategoryService:
             seen_descriptions = set()
 
             existing_items = self.repository.find_all()
-            existing_codes = {item.code.lower() for item in existing_items}
+            existing_codes = {item.code.lower(): item.id for item in existing_items}
             existing_descriptions = {item.description.lower() for item in existing_items}
+
+            temp_code_id_map = {}
 
             for row_number, row in enumerate(df.to_dict(orient="records"), start=2):
                 code = str(row.get("code", "")).strip()
                 desc = str(row.get("description", "")).strip()
                 details = str(row.get("details", "")).strip()
-                parent = int(row.get("parent", None))
+                parent_code = str(row.get("parent", "")).strip().lower()
 
                 if not code or not desc:
                     errors.append(f"Row {row_number}: 'code' and 'description' must not be empty.")
@@ -180,12 +181,23 @@ class MaterialCategoryService:
                 seen_codes.add(code.lower())
                 seen_descriptions.add(desc.lower())
 
-                new_items.append(MaterialCategory(
+                parent_id = None
+                if parent_code:
+                    parent_id = existing_codes.get(parent_code)
+                    if not parent_id:
+                        parent_id = temp_code_id_map.get(parent_code)
+                    if not parent_id:
+                        errors.append(f"Row {row_number}: Parent code '{parent_code}' not found in existing or new records.")
+
+                item = MaterialCategory(
                     code=code,
                     description=desc,
                     details=details,
-                    parent_id=parent
-                ))
+                    parent_id=parent_id
+                )
+                new_items.append(item)
+
+                temp_code_id_map[code.lower()] = len(temp_code_id_map) + 100000
 
             if errors:
                 raise HTTPException(status_code=400, detail=str(errors))
