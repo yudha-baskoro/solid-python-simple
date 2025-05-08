@@ -1,7 +1,7 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict
@@ -9,7 +9,7 @@ import json
 
 from app.core.database import get_db
 from app.services.material_property_service import MaterialPropertyService
-from app.schemas.material_property_schema import MaterialPropertyCreate, MaterialPropertyResponse, MaterialPropertyListResponse
+from app.schemas.material_property_schema import MaterialPropertyCreate, MaterialPropertyResponse, MaterialPropertyListResponse, MaterialPropertyOptionListResponse
 
 router = APIRouter(
     prefix="/material-property",
@@ -45,6 +45,25 @@ def download_template():
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": "attachment; filename=material_property_template.xlsx"}
     )
+
+# Get List of Material Property options with Pagination & Sorting
+@router.get("/options", response_model=MaterialPropertyOptionListResponse)
+def get_material_properties(
+    db: Session = Depends(get_db),
+    exclude_ids: Optional[List[int]] = Query(None),
+    keyword: Optional[str] = None,
+    format: Optional[str] = None,
+    limit: int = 20,
+    skip: int = 0,
+    sorts: Optional[str] = None
+):
+    if sorts:
+        sorts = json.loads(sorts)
+    
+    service = MaterialPropertyService(db)
+    material_properties, total_count = service.find_options(exclude_ids, keyword, format, limit, skip, sorts)
+
+    return MaterialPropertyListResponse(data=material_properties, totalCount=total_count)
 
 # Get List of Material Properties with Pagination & Sorting
 @router.get("/", response_model=MaterialPropertyListResponse)

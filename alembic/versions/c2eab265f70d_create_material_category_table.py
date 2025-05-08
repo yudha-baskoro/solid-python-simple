@@ -1,8 +1,8 @@
 """Create Material Category Table
 
-Revision ID: 76643ab16461
+Revision ID: c2eab265f70d
 Revises: 101bf9911815
-Create Date: 2025-04-16 11:05:00.794703
+Create Date: 2025-04-25 09:43:44.542836
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = '76643ab16461'
+revision: str = 'c2eab265f70d'
 down_revision: Union[str, None] = '101bf9911815'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -26,12 +26,11 @@ def upgrade() -> None:
     sa.Column('description', postgresql.CITEXT(), nullable=False),
     sa.Column('details', postgresql.CITEXT(), nullable=True),
     sa.Column('parent_id', sa.BigInteger(), nullable=True),
-    sa.Column('level', sa.SmallInteger(), nullable=True, default=1),
+    sa.Column('level', sa.SmallInteger(), nullable=True),
     sa.Column('created_by', sa.Integer(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=True),
     sa.Column('updated_by', sa.Integer(), nullable=True),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['base_parent_id'], ['material_categories.id'], ),
     sa.ForeignKeyConstraint(['created_by'], ['users.id'], ),
     sa.ForeignKeyConstraint(['parent_id'], ['material_categories.id'], ),
     sa.ForeignKeyConstraint(['updated_by'], ['users.id'], ),

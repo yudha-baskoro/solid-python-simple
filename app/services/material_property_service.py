@@ -1,5 +1,5 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from typing import List, Dict, Optional
 from sqlalchemy.orm import Session
@@ -20,6 +20,9 @@ class MaterialPropertyService:
 
     def find(self, keyword: str = None, format: str = None, limit: int = 20, skip: int = 0, sorts: List[Dict[str, str]] = None) -> List[MaterialProperty]:
         return self.repository.find(keyword, format, limit, skip, sorts)
+    
+    def find_options(self, exclude_ids: Optional[List[int]] = None, keyword: str = None, format: str = None, limit: int = 20, skip: int = 0, sorts: List[Dict[str, str]] = None) -> List[MaterialProperty]:
+        return self.repository.find_options(exclude_ids, keyword, format, limit, skip, sorts)
     
     def find_by_id(self, material_property_id: int) -> Optional[MaterialProperty]:
         return self.repository.find_by_id(material_property_id)

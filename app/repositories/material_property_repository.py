@@ -1,5 +1,5 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from sqlalchemy.orm import Session, joinedload
 from app.models.material_property_model import MaterialProperty, MaterialPropertyFormat
@@ -18,6 +18,49 @@ class MaterialPropertyRepository:
             joinedload(MaterialProperty.created_by_user),
             joinedload(MaterialProperty.updated_by_user),
         )
+        
+        if keyword:
+            query = query.filter(
+                or_(
+                    MaterialProperty.code.ilike(f"%{keyword}%"),
+                    MaterialProperty.description.ilike(f"%{keyword}%")
+                )
+            )
+
+        if format:
+            query = query.filter(MaterialProperty.format == format)
+        
+        order_by_clauses = []
+
+        if sorts:
+            for sort in sorts:
+                column = getattr(MaterialProperty, sort.get("colId"), None)
+                if column is not None:
+                    order_by_clauses.append(asc(column) if sort.get("sort", "asc").lower() == "asc" else desc(column))
+
+        if not order_by_clauses:
+            order_by_clauses.append(desc(MaterialProperty.id))
+        
+        query = query.order_by(*order_by_clauses)
+        
+        total_count = query.count()
+        data = query.offset(skip).limit(limit).all()
+        
+        return data, total_count
+    
+    def find_options(
+            self, 
+            exclude_ids: Optional[List[int]] = None,
+            keyword: Optional[str] = None, 
+            format: Optional[MaterialPropertyFormat] = None,
+            limit: int = 20, 
+            skip: int = 0, 
+            sorts: List[Dict[str, str]] = None
+    ):
+        query = self.db.query(MaterialProperty)
+
+        if exclude_ids:
+            query = query.filter(~MaterialProperty.id.in_(exclude_ids))
         
         if keyword:
             query = query.filter(

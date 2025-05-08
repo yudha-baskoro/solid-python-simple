@@ -1,5 +1,5 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from sqlalchemy import Column, Integer, String, Index, BigInteger, Enum, ForeignKey, DateTime, UniqueConstraint
 from sqlalchemy.dialects.postgresql import CITEXT

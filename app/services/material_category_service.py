@@ -1,11 +1,12 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from typing import List, Dict, Optional
 from sqlalchemy.orm import Session
 from app.repositories.material_category_repository import MaterialCategoryRepository
 from app.models.material_category_model import MaterialCategory
 from app.schemas.material_category_schema import MaterialCategoryCreate, MaterialCategoryUpdate
+from app.services.material_category_item_service import MaterialCategoryItemService
 from fastapi import HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 import csv
@@ -16,6 +17,7 @@ from io import BytesIO
 class MaterialCategoryService:
     def __init__(self, db: Session):
         self.repository = MaterialCategoryRepository(db)
+        self.item_service = MaterialCategoryItemService(db)
 
     def find(self, keyword: str = None, limit: int = 20, skip: int = 0, sorts: List[Dict[str, str]] = None) -> List[MaterialCategory]:
         return self.repository.find(keyword, limit, skip, sorts)
@@ -40,18 +42,25 @@ class MaterialCategoryService:
         return self.repository.find_by_id(material_category_id)
     
     def create(self, data: MaterialCategoryCreate) -> MaterialCategory:
-        level = 1
+        create_data = data.model_dump(exclude_unset=True)
 
-        if data.parent_id:
-            parent = self.repository.find_by_id(data.parent_id)
+        parent_id = create_data.get("parent_id")
+        if parent_id:
+            parent = self.repository.find_by_id(parent_id)
             if not parent:
                 raise HTTPException(status_code=404, detail="Parent category not found")
-            level = (parent.level or 1) + 1
+            create_data["level"] = (parent.level or 1) + 1
+        else:
+            create_data["level"] = 1
 
-        material_category_data = data.model_dump()
-        material_category_data["level"] = level
+        items_data = create_data.pop("items", None)
+        new_category = self.repository.create(create_data)
 
-        return self.repository.create(material_category_data)
+        if items_data:
+            self.item_service.sync_items(new_category, items_data)
+            self.repository.save(new_category)
+
+        return new_category
     
     def update(self, material_category_id: int, data: MaterialCategoryUpdate) -> Optional[MaterialCategory]:
         existing = self.repository.find_by_id(material_category_id)
@@ -59,22 +68,32 @@ class MaterialCategoryService:
             raise HTTPException(status_code=404, detail="Material category not found")
         
         update_data = data.model_dump(exclude_unset=True)
+        
+        if "parent_id" in update_data and update_data["parent_id"] != existing.parent_id:
+            self._validate_parent(material_category_id, update_data["parent_id"])
+            parent = self.repository.find_by_id(update_data["parent_id"]) if update_data["parent_id"] else None
+            update_data["level"] = (parent.level or 1) + 1 if parent else 1
+        
+        items_data = update_data.pop("items", None)
 
-        if "parent_id" in update_data:
-            new_parent_id = update_data["parent_id"]
-            if new_parent_id:
-                if new_parent_id == material_category_id:
-                    raise HTTPException(status_code=400, detail="Cannot set itself as parent")
-                
-                parent = self.repository.find_by_id(new_parent_id)
-                if not parent:
-                    raise HTTPException(status_code=404, detail="Parent category not found")
-                
-                update_data["level"] = (parent.level or 1) + 1
-            else:
-                update_data["level"] = 1
+        updated = self.repository.update_fields(material_category_id, update_data)
 
-        return self.repository.update(material_category_id, update_data)
+        if items_data is not None:
+            self.item_service.sync_items(updated, items_data)
+
+        self.repository.save(updated)
+        return updated
+    
+    def _validate_parent(self, category_id: int, new_parent_id: Optional[int]):
+        if new_parent_id == category_id:
+            raise HTTPException(status_code=400, detail="Cannot set itself as parent")
+        children = self.repository.find_children(category_id)
+        if children:
+            raise HTTPException(status_code=400, detail="Cannot change the parent because it has a child")
+        if new_parent_id:
+            parent = self.repository.find_by_id(new_parent_id)
+            if not parent:
+                raise HTTPException(status_code=404, detail="Parent category not found")
     
     def delete(self, material_category_id: int) -> bool:
         result = self.repository.delete(material_category_id)

@@ -1,5 +1,5 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import StreamingResponse
@@ -9,7 +9,7 @@ import json
 
 from app.core.database import get_db
 from app.services.material_category_service import MaterialCategoryService
-from app.schemas.material_category_schema import MaterialCategoryCreate, MaterialCategoryResponse, MaterialCategoryListResponse, MaterialCategoryParentOptionResponse
+from app.schemas.material_category_schema import MaterialCategoryCreate, MaterialCategoryUpdate, MaterialCategoryResponse, MaterialCategoryListResponse, MaterialCategoryParentListResponse
 
 router = APIRouter(
     prefix="/material-category",
@@ -48,7 +48,7 @@ def download_template():
 
 
 # Get List of Material Category Parent Options with Pagination & Sorting
-@router.get("/parent-options", response_model=MaterialCategoryParentOptionResponse)
+@router.get("/parent-options", response_model=MaterialCategoryParentListResponse)
 def get_material_properties(
     db: Session = Depends(get_db),
     exclude_id: Optional[int] = None,
@@ -103,7 +103,7 @@ def create_material_category(
 @router.put("/{material_category_id}", response_model=MaterialCategoryResponse)
 def update_material_category(
     material_category_id: int,
-    data: MaterialCategoryCreate,
+    data: MaterialCategoryUpdate,
     db: Session = Depends(get_db)
 ):
     try:

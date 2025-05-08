@@ -1,9 +1,11 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from sqlalchemy.orm import Session, joinedload
 from app.models.material_category_model import MaterialCategory
+from app.models.material_category_item_model import MaterialCategoryItem
 from app.schemas.material_category_schema import MaterialCategoryCreate, MaterialCategoryUpdate
+from app.schemas.material_category_item_schema import MaterialCategoryItemCreate
 from sqlalchemy import asc, desc, or_
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi import HTTPException
@@ -96,40 +98,38 @@ class MaterialCategoryRepository:
             joinedload(MaterialCategory.updated_by_user)
         ).all()
     
-    def find_by_id(self, material_category_id: int) -> Optional[MaterialCategory]:
+    def find_by_id(self, id: int) -> Optional[MaterialCategory]:
         return self.db.query(MaterialCategory).options(
             joinedload(MaterialCategory.parent),
             joinedload(MaterialCategory.created_by_user),
             joinedload(MaterialCategory.updated_by_user)
-        ).filter(MaterialCategory.id == material_category_id).first()
+        ).filter(MaterialCategory.id == id).first()
+    
+    def find_children(self, parent_id: int) -> List[MaterialCategory]:
+        return self.db.query(MaterialCategory).filter(MaterialCategory.parent_id == parent_id).all()
     
     def create(self, data: Dict[str, Any]) -> MaterialCategory:
-        try:
-            material_category = MaterialCategory(**data)
-            
-            self.db.add(material_category)
-            self.db.commit()
-            self.db.refresh(material_category)
-            
-            return material_category
-        except SQLAlchemyError as e:
-            self.db.rollback()
-            raise HTTPException(status_code=500, detail=str(e))
+        obj = MaterialCategory(**data)
+        self.db.add(obj)
+        self.db.commit()
+        self.db.refresh(obj)
+        return obj
         
-    def update(self, material_category_id: int, update_data: Dict[str, Any]) -> Optional[MaterialCategory]:
+    def find_children(self, parent_id: int) -> list:
+        return self.db.query(MaterialCategory).filter(MaterialCategory.parent_id == parent_id).all()
+        
+    def update_fields(self, id: int, data: Dict[str, Any]) -> Optional[MaterialCategory]:
+        obj = self.find_by_id(id)
+        if not obj:
+            return None
+        for field, value in data.items():
+            setattr(obj, field, value)
+        return obj
+        
+    def save(self, obj: MaterialCategory):
         try:
-            material_category = self.db.query(MaterialCategory).filter(MaterialCategory.id == material_category_id).first()
-
-            if not material_category:
-                return None
-
-            for field, value in update_data.items():
-                setattr(material_category, field, value)
-            
             self.db.commit()
-            self.db.refresh(material_category)
-
-            return material_category
+            self.db.refresh(obj)
         except SQLAlchemyError as e:
             self.db.rollback()
             raise HTTPException(status_code=500, detail=str(e))

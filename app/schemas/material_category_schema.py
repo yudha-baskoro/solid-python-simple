@@ -1,9 +1,10 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
+from app.schemas.material_category_item_schema import MaterialCategoryItemCreate, MaterialCategoryItemUpdate
 
 class MaterialCategoryBase(BaseModel):
     code: str
@@ -12,13 +13,14 @@ class MaterialCategoryBase(BaseModel):
     parent_id: Optional[int] = None
 
 class MaterialCategoryCreate(MaterialCategoryBase):
-    pass
+    items: Optional[List[MaterialCategoryItemCreate]] = None
 
 class MaterialCategoryUpdate(BaseModel):
     code: Optional[str] = None
     description: Optional[str] = None
     details: Optional[str] = None
     parent_id: Optional[int] = None
+    items: Optional[List[MaterialCategoryItemUpdate]] = None
 
 class MaterialCategoryParentResponse(BaseModel):
     id: int
@@ -43,6 +45,6 @@ class MaterialCategoryListResponse(BaseModel):
     data: List[MaterialCategoryResponse]
     totalCount: int
 
-class MaterialCategoryParentOptionResponse(BaseModel):
+class MaterialCategoryParentListResponse(BaseModel):
     data: List[MaterialCategoryParentResponse]
     totalCount: int

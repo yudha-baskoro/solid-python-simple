@@ -1,5 +1,5 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 from pydantic import BaseModel
 from typing import List, Optional
@@ -30,4 +30,17 @@ class MaterialPropertyResponse(MaterialPropertyBase):
 
 class MaterialPropertyListResponse(BaseModel):
     data: List[MaterialPropertyResponse]
+    totalCount: int
+
+class MaterialPropertyOptionResponse(BaseModel):
+    id: int
+    code: str
+    description: str
+    format: str
+
+    class Config:
+        from_attributes = True
+
+class MaterialPropertyOptionListResponse(BaseModel):
+    data: List[MaterialPropertyOptionResponse]
     totalCount: int

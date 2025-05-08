@@ -1,5 +1,5 @@
-# Copyright(c) Safeway Group in 2025
-# @author Yudha Baskoro <yudha.baskoro@outlook.com>
+# Author: Yudha Baskoro <yudha.baskoro@outlook.com>
+# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
 
 import enum
 from sqlalchemy import Column, Integer, String, Index, BigInteger, SmallInteger, Enum, ForeignKey, DateTime
@@ -28,6 +28,7 @@ class MaterialCategory(Base):
     )
 
     parent = relationship("MaterialCategory", foreign_keys=[parent_id], remote_side=[id], backref="children")
+    items = relationship("MaterialCategoryItem", back_populates="category", cascade="all, delete-orphan")
     created_by_user = relationship("User", foreign_keys=[created_by])
     updated_by_user = relationship("User", foreign_keys=[updated_by])
 

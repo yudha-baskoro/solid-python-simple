@@ -24,6 +24,7 @@ from app.models.uom_model import Uom
 from app.models.material_property_model import MaterialProperty
 from app.models.material_property_item_model import MaterialPropertyItem
 from app.models.material_category_model import MaterialCategory
+from app.models.material_category_item_model import MaterialCategoryItem
 target_metadata = Base.metadata
 
 def run_migrations_offline() -> None:
