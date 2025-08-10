@@ -1,5 +1,5 @@
 # Author: Yudha Baskoro <yudha.baskoro@outlook.com>
-# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
+# Copyright (c) 2025, Yudha Baskoro
 
 import enum
 from sqlalchemy import Column, Integer, String, Index, BigInteger, Enum, ForeignKey, DateTime

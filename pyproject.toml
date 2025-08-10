@@ -1,0 +1,27 @@
+[project]
+name = "prodis-v2-core"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Yudha Baskoro",email = "yudha.baskoro@outlook.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi (>=0.115.12,<0.116.0)",
+    "uvicorn (>=0.34.2,<0.35.0)",
+    "sqlalchemy (>=2.0.40,<3.0.0)",
+    "dotenv (>=0.9.9,<0.10.0)",
+    "psycopg (>=3.2.8,<4.0.0)",
+    "psycopg2-binary (>=2.9.10,<3.0.0)",
+    "passlib (>=1.7.4,<2.0.0)",
+    "python-jose (>=3.4.0,<4.0.0)",
+    "pandas (>=2.2.3,<3.0.0)",
+    "python-multipart (>=0.0.20,<0.0.21)",
+    "alembic (>=1.15.2,<2.0.0)",
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

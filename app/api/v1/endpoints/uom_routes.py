@@ -1,5 +1,5 @@
 # Author: Yudha Baskoro <yudha.baskoro@outlook.com>
-# Copyright (c) 2025, Yudha Baskoro / PT. Bumi Mandiri Resources
+# Copyright (c) 2025, Yudha Baskoro
 
 from fastapi import APIRouter, Depends, File, Query, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
